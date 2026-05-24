@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+openai
+httpx
+beautifulsoup4
+python-dotenv
+python-dateutil
+pytz
+

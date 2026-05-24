@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toastmasters PR Post Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 16px;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+        }
+
+        .form-section h2 {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: #333;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #555;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: inherit;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: #5a6268;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .posts-section {
+            margin-top: 40px;
+        }
+
+        .posts-container {
+            display: grid;
+            gap: 20px;
+        }
+
+        .post-card {
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            background: #fafafa;
+        }
+
+        .post-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .post-card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .post-card-meta {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .post-content {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px solid #e0e0e0;
+            white-space: pre-wrap;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            min-height: 100px;
+        }
+
+        .post-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-copy {
+            background: #28a745;
+            color: white;
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+
+        .btn-copy:hover {
+            background: #218838;
+        }
+
+        .btn-copy.copied {
+            background: #6c757d;
+        }
+
+        .btn-approve {
+            background: #28a745;
+            color: white;
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+
+        .btn-approve:hover:not(:disabled) {
+            background: #218838;
+        }
+
+        .btn-approve:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+            padding: 8px;
+            border-radius: 4px;
+            margin-top: 10px;
+            border: 1px solid #ffeaa7;
+        }
+
+        .status-success {
+            background: #c8e6c9;
+            color: #2e7d32;
+            padding: 8px;
+            border-radius: 4px;
+            margin-top: 10px;
+            border: 1px solid #81c784;
+        }
+
+        .status-error {
+            background: #ffcdd2;
+            color: #c62828;
+            padding: 8px;
+            border-radius: 4px;
+            margin-top: 10px;
+            border: 1px solid #e57373;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #f5c6cb;
+        }
+
+        .info-box {
+            background: #d1ecf1;
+            color: #0c5460;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #bee5eb;
+        }
+
+        .info-box strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .platform-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .platform-facebook {
+            background: #1877f2;
+            color: white;
+        }
+
+        .platform-linkedin {
+            background: #0077b5;
+            color: white;
+        }
+
+        .posting-schedule-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-weight: 500;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+        }
+
+        .posting-schedule-box .schedule-label {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .posting-schedule-box .schedule-date {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+
+        .posting-schedule-box .meeting-date {
+            font-size: 14px;
+            opacity: 0.95;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎤 Toastmasters PR Post Generator</h1>
+            <p>Generate social media posts for your Toastmasters club meetings</p>
+        </div>
+
+        <div class="content">
+            <div class="form-section">
+                <h2>Meeting Information</h2>
+                <form id="postForm">
+                    <div class="form-group full-width">
+                        <label for="meetingInfo">What's your meeting information?</label>
+                        <textarea 
+                            id="meetingInfo" 
+                            name="meetingInfo" 
+                            rows="10" 
+                            placeholder='Paste your meeting information here. For example:
+
+January 13, 2026
+
+https://tinyurl.com/yc5neaz6
+
+Meeting ID: 886 1832 8340
+Passcode: 541813
+
+January 27, 2026
+
+https://tinyurl.com/msccfd75
+
+Meeting ID: 810 8890 5571
+Passcode: 933565'
+                            required
+                            style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 15px; font-family: inherit; resize: vertical;"
+                        ></textarea>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="useSearch" name="useSearch">
+                        <label for="useSearch">Use search tool to find best practices (may take longer)</label>
+                    </div>
+                    <div class="button-group">
+                        <button type="submit" class="btn btn-primary" id="generateBtn">
+                            Generate Posts
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div id="errorMessage" class="error" style="display: none;"></div>
+            <div id="infoMessage" class="info-box" style="display: none;"></div>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Generating posts with AI... This may take a moment.</p>
+            </div>
+
+            <div class="posts-section" id="postsSection" style="display: none;">
+                <h2>Generated Posts</h2>
+                <div class="posts-container" id="postsContainer"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://127.0.0.1:8000';
+
+        document.getElementById('postForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            await generatePosts();
+        });
+
+        async function generatePosts() {
+            const meetingInfoText = document.getElementById('meetingInfo').value.trim();
+            const useSearch = document.getElementById('useSearch').checked;
+
+            if (!meetingInfoText) {
+                showError('Please paste your meeting information.');
+                return;
+            }
+
+            // Hide previous results and errors
+            document.getElementById('postsSection').style.display = 'none';
+            document.getElementById('errorMessage').style.display = 'none';
+            document.getElementById('infoMessage').style.display = 'none';
+            document.getElementById('loading').classList.add('active');
+            document.getElementById('generateBtn').disabled = true;
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/parse-and-generate`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        meeting_info_text: meetingInfoText,
+                        use_search: useSearch
+                    }),
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || `HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                displayPosts(data);
+
+            } catch (error) {
+                showError(error.message);
+            } finally {
+                document.getElementById('loading').classList.remove('active');
+                document.getElementById('generateBtn').disabled = false;
+            }
+        }
+
+        function displayPosts(data) {
+            const container = document.getElementById('postsContainer');
+            container.innerHTML = '';
+
+            if (!data.posts || data.posts.length === 0) {
+                showError('No posts were generated. Please try again.');
+                return;
+            }
+
+            // Show info about meetings found
+            const totalPosts = data.posts.length;
+            const expectedPosts = data.meetings_found * 2; // 2 posts per meeting
+            showInfo(`Found ${data.meetings_found} meeting(s). Generated ${totalPosts} post(s) (${expectedPosts} expected: 2 per meeting - one week before and one day before). Each post works for both Facebook and LinkedIn.`);
+
+            // All posts are for both platforms
+            if (data.posts.length > 0) {
+                const sectionHeader = document.createElement('div');
+                sectionHeader.className = 'post-card';
+                sectionHeader.style.background = 'linear-gradient(135deg, #e3f2fd 0%, #e8f5e9 100%)';
+                sectionHeader.style.border = '2px solid #2196f3';
+                sectionHeader.innerHTML = `
+                    <h3 style="margin: 0; color: #1976d2;">📘💼 Posts for Facebook & LinkedIn</h3>
+                    <p style="margin: 10px 0 0 0; color: #666;">Each post below works for both Facebook and LinkedIn with the same content and schedule. Review and approve Facebook posts, then copy the same content for LinkedIn.</p>
+                `;
+                container.appendChild(sectionHeader);
+
+                data.posts.forEach((post, index) => {
+                    const postCard = createPostCard(post, index);
+                    container.appendChild(postCard);
+                });
+            }
+
+            document.getElementById('postsSection').style.display = 'block';
+        }
+
+        function createPostCard(post, index) {
+            const postCard = document.createElement('div');
+            postCard.className = 'post-card';
+
+            const postingDate = new Date(post.posting_date);
+            const meetingDate = new Date(post.meeting_date);
+            const postTypeLabel = post.post_type === 'one_week_before' 
+                ? 'One Week Before' 
+                : 'One Day Before';
+
+            // Get platforms (should be ["facebook", "linkedin"])
+            const platforms = post.platforms || ['facebook', 'linkedin'];
+            const platformBadges = platforms.map(p => `<span class="platform-badge platform-${p}">${p}</span>`).join(' ');
+
+            let statusHtml = '';
+            let approveButtonHtml = '';
+            
+            if (post.facebook_status) {
+                const status = post.facebook_status;
+                const postId = `post-${index}-${Date.now()}`;
+                
+                if (status.pending_approval && !status.success) {
+                    // Pending approval - show approve button
+                    statusHtml = `<div class="status-pending">
+                        ⏳ Pending Approval for Facebook
+                        ${status.error ? `<br><small>Note: ${status.error}</small>` : ''}
+                        <br><small>This same post will be scheduled for both Facebook and LinkedIn at the same time.</small>
+                    </div>`;
+                    approveButtonHtml = `
+                        <button class="btn btn-approve" id="${postId}-approve" onclick="approveAndPostFacebook('${postId}', '${escapeHtml(post.content).replace(/'/g, "\\'")}', '${post.posting_date}', '${post.meeting_date}')">
+                            Approve & Post to Facebook
+                        </button>
+                    `;
+                } else if (status.success) {
+                    // Posted successfully
+                    statusHtml = `<div class="status-success">
+                        ✅ Posted to Facebook successfully${status.post_id ? ` (ID: ${status.post_id})` : ''}
+                        ${status.scheduled_time ? `<br>Scheduled for: ${formatDate(new Date(status.scheduled_time))} at 10:00 AM ET` : ''}
+                        <br><small>💡 Copy this post and schedule it on LinkedIn for the same time.</small>
+                    </div>`;
+                    approveButtonHtml = `
+                        <button class="btn btn-approve" disabled>
+                            ✓ Posted to Facebook
+                        </button>
+                    `;
+                } else {
+                    // Error state
+                    statusHtml = `<div class="status-error">
+                        ⚠️ Failed to post to Facebook: ${status.error || 'Unknown error'}<br>
+                        <small>You can try again or copy and post manually to both platforms</small>
+                    </div>`;
+                    approveButtonHtml = `
+                        <button class="btn btn-approve" id="${postId}-approve" onclick="approveAndPostFacebook('${postId}', '${escapeHtml(post.content).replace(/'/g, "\\'")}', '${post.posting_date}', '${post.meeting_date}')">
+                            Retry Posting to Facebook
+                        </button>
+                    `;
+                }
+            }
+
+            // Create prominent posting schedule box
+            const postingScheduleBox = `
+                <div class="posting-schedule-box">
+                    <div class="schedule-label">📅 Schedule This Post For (Both Facebook & LinkedIn)</div>
+                    <div class="schedule-date">${formatDate(postingDate)} at 10:00 AM ET</div>
+                    <div class="meeting-date">Meeting Date: ${formatDate(meetingDate)}</div>
+                </div>
+            `;
+
+            postCard.innerHTML = `
+                <div class="post-card-header">
+                    <div>
+                        <div class="post-card-title">
+                            ${postTypeLabel}
+                            ${platformBadges}
+                        </div>
+                    </div>
+                </div>
+                ${postingScheduleBox}
+                <div class="post-content">${escapeHtml(post.content)}</div>
+                ${statusHtml}
+                <div class="post-actions">
+                    ${approveButtonHtml}
+                    <button class="btn btn-copy" data-post-content="${escapeHtml(post.content).replace(/"/g, '&quot;')}" onclick="copyToClipboard(this)">
+                        Copy Post (for LinkedIn)
+                    </button>
+                </div>
+            `;
+
+            return postCard;
+        }
+
+        function copyToClipboard(button) {
+            const text = button.getAttribute('data-post-content');
+            // Unescape HTML entities
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = text;
+            const plainText = tempDiv.textContent || tempDiv.innerText || '';
+
+            navigator.clipboard.writeText(plainText).then(() => {
+                const originalText = button.textContent;
+                button.textContent = 'Copied!';
+                button.classList.add('copied');
+                setTimeout(() => {
+                    button.textContent = originalText;
+                    button.classList.remove('copied');
+                }, 2000);
+            }).catch(err => {
+                console.error('Failed to copy:', err);
+                alert('Failed to copy to clipboard. Please select and copy manually.');
+            });
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+
+        function showInfo(message) {
+            const infoDiv = document.getElementById('infoMessage');
+            infoDiv.innerHTML = message;
+            infoDiv.style.display = 'block';
+        }
+
+        function formatDate(date) {
+            return date.toLocaleDateString('en-US', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        async function approveAndPostFacebook(postId, content, postingDate, meetingDate) {
+            const approveButton = document.getElementById(`${postId}-approve`);
+            if (!approveButton) return;
+
+            // Disable button and show loading
+            approveButton.disabled = true;
+            const originalText = approveButton.textContent;
+            approveButton.textContent = 'Posting...';
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/approve-and-post-facebook`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        content: content,
+                        posting_date: postingDate,
+                        meeting_date: meetingDate
+                    }),
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || `HTTP error! status: ${response.status}`);
+                }
+
+                const result = await response.json();
+                
+                // Update the status display
+                const postCard = approveButton.closest('.post-card');
+                const statusDiv = postCard.querySelector('.status-pending, .status-error');
+                
+                if (result.success) {
+                    // Success - update status
+                    statusDiv.className = 'status-success';
+                    statusDiv.innerHTML = `
+                        ✅ Posted successfully${result.post_id ? ` (ID: ${result.post_id})` : ''}
+                        ${result.scheduled_time ? `<br>Scheduled for: ${formatDate(new Date(result.scheduled_time))} at 10:00 AM ET` : ''}
+                    `;
+                    approveButton.textContent = '✓ Posted';
+                    approveButton.disabled = true;
+                } else {
+                    // Error - show error message
+                    statusDiv.className = 'status-error';
+                    statusDiv.innerHTML = `
+                        ⚠️ Failed to post: ${result.error || 'Unknown error'}<br>
+                        <small>You can try again or copy and post manually</small>
+                    `;
+                    approveButton.textContent = originalText;
+                    approveButton.disabled = false;
+                }
+            } catch (error) {
+                // Show error
+                const postCard = approveButton.closest('.post-card');
+                const statusDiv = postCard.querySelector('.status-pending, .status-error, .status-success');
+                if (statusDiv) {
+                    statusDiv.className = 'status-error';
+                    statusDiv.innerHTML = `
+                        ⚠️ Error: ${error.message}<br>
+                        <small>You can try again or copy and post manually</small>
+                    `;
+                }
+                approveButton.textContent = originalText;
+                approveButton.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
+
